@@ -185,6 +185,8 @@ class SpecialActionButton(discord.ui.Button):
                 await smart_embed(interaction=interaction, message=msg, cog=self.view.cog)
             if good:
                 session = self.view
+                if session.finished:
+                    return await smart_embed(interaction=interaction, message=_("You reached out to sense the enemy's weakness, but you're still back at camp."), cog=self.view.cog)
                 was_exposed = not session.exposed
                 transcended_exposed_before = session.transcended_exposed
                 if roll <= 0.4:

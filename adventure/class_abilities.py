@@ -598,7 +598,9 @@ class ClassAbilities(AdventureMixin):
                                 skill=self.emojis.skills.psychic,
                             ),
                         )
-                    session = self._sessions[SESSION_ID]
+                    session = self._sessions.get(SESSION_ID)
+                    if session is None:
+                        return await smart_embed(ctx, _("You reached out to sense the enemy's weakness, but you're still back at camp."))
                     was_exposed = not session.exposed
                     transcended_exposed_before = session.transcended_exposed
                     if roll <= 0.4:
@@ -644,8 +646,8 @@ class ClassAbilities(AdventureMixin):
                                 if session.transcended
                                 else f"{self.emojis.skills.psychic}",
                             )
-                            self._sessions[SESSION_ID].exposed = True
-                            self._sessions[SESSION_ID].transcended_exposed = True
+                            session.exposed = True
+                            session.transcended_exposed = True
                         elif roll >= 0.95:
                             hp = session.monster_hp()
                             dipl = session.monster_dipl()
@@ -659,7 +661,7 @@ class ClassAbilities(AdventureMixin):
                                 dipl_symbol=self.emojis.dipl,
                                 dipl=humanize_number(int(dipl)),
                             )
-                            self._sessions[SESSION_ID].exposed = True
+                            session.exposed = True
                         elif roll >= 0.90:
                             if random.choice(["hp", "dipl"]) == "hp":
                                 hp = session.monster_hp()
@@ -677,18 +679,18 @@ class ClassAbilities(AdventureMixin):
                                     dipl_symbol=self.emojis.dipl,
                                     dipl=humanize_number(int(dipl)),
                                 )
-                            self._sessions[SESSION_ID].exposed = True
+                            session.exposed = True
                         elif roll > 0.70:
                             msg += _("This monster is **a{attr} {challenge}**.\n").format(
                                 challenge=session.challenge,
                                 attr=session.attribute,
                             )
-                            self._sessions[SESSION_ID].exposed = True
+                            session.exposed = True
                         elif roll > 0.50:
                             msg += _("This monster is **a {challenge}**.\n").format(
                                 challenge=session.challenge,
                             )
-                            self._sessions[SESSION_ID].exposed = True
+                            session.exposed = True
 
                         revealed_stats = []
                         if roll >= 0.98:
